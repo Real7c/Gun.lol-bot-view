@@ -1,0 +1,45 @@
+import time
+import random
+import requests
+
+# URL of the webpage
+url = "https://guns.lol/"
+
+# Number of times the page has been visited
+visit_count = 0
+
+# Time interval between visits (in seconds)
+interval = 30  # Every 30 seconds
+
+# List of user agents for rotation
+user_agents = [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0.3 Safari/605.1.15',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+]
+
+def make_request():
+    try:
+        # Rotate user agent
+        user_agent = random.choice(user_agents)
+        headers = {'User-Agent': user_agent}
+
+        response = requests.get(url, headers=headers)
+        if response.status_code == 200:
+            return True
+        else:
+            print(f"Failed to fetch {url}. Status code: {response.status_code}")
+            return False
+    except Exception as e:
+        print(f"An error occurred: {e}")
+        return False
+
+while True:
+    if make_request():
+        visit_count += 1
+        print(f"Visited {url} {visit_count} times.")
+    else:
+        print("Retrying after a delay...")
+
+    # Wait for the specified interval before the next visit
+    time.sleep(interval)
